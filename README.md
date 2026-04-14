@@ -3,7 +3,6 @@
 Welcome to the demos repository!
 
 Here you will find different Eclipse DataGrid demo applications that showcase different ways of using Eclipse DataGrid.
-All the demos can be deployed in the [DataGrid Cloud](https://cloud.microstream.one/)
 
 [Storage Demo](./cluster-storage-demo) - This demo showcases eclipse-store with the Gigamap to provide a simple book
 REST application.
