@@ -5,6 +5,8 @@ import io.micronaut.core.annotation.NonNull;
 import io.micronaut.serde.annotation.Serdeable;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import org.hibernate.annotations.Cache;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
 
 import java.util.Objects;
 import java.util.Set;
@@ -14,6 +16,7 @@ import java.util.stream.Collectors;
 @Serdeable
 @Introspected
 @Entity
+@Cacheable
 public class Genre
 {
     public static Set<String> getGenreNames(Set<Genre> genres)

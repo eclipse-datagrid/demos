@@ -6,6 +6,8 @@ import io.micronaut.serde.annotation.Serdeable;
 import jakarta.persistence.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import org.hibernate.annotations.Cache;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -14,6 +16,7 @@ import java.util.UUID;
 @Serdeable
 @Introspected
 @Entity
+@Cacheable
 public class Author
 {
     @Id
@@ -28,6 +31,7 @@ public class Author
     @Column(nullable = false)
     private String about;
     @OneToMany
+    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     private Set<@Valid Book> books = new HashSet<>();
 
     public Author()

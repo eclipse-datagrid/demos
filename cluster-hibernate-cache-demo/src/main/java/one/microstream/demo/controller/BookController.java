@@ -124,6 +124,7 @@ public class BookController
         description = "The book could not be found."
     )
     @Get("/id/{id}")
+    @Transactional
     public GetBookById getById(@NonNull @PathVariable final UUID id)
     {
         return this.books.findById(id).map(GetBookById::from).orElse(null);
