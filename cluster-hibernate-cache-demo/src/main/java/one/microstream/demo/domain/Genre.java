@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 @Serdeable
 @Introspected
 @Entity
+@Cacheable
 public class Genre
 {
     public static Set<String> getGenreNames(Set<Genre> genres)

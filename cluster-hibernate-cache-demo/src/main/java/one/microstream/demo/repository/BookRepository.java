@@ -38,20 +38,10 @@ public abstract class BookRepository implements PageableRepository<Book, UUID>
     @NonNull
     public abstract List<Book> findAll();
 
-    @Join("author")
-    @Join("genres")
     @Override
     @NonNull
+    @QueryHint(name = HibernateHints.HINT_CACHEABLE, value = "true")
     public abstract Optional<Book> findById(UUID uuid);
-
-    /**
-     * Returns a book matching the specified ID.
-     *
-     * @param id the ID of the book to return
-     * @return the book with matching ID
-     * @throws MissingBookException if the book could not be found
-     */
-    public abstract Book getById(final UUID id);
 
     /**
      * Returns a book matching the specified ISBN.

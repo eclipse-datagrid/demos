@@ -14,6 +14,7 @@ import java.util.UUID;
 @Serdeable
 @Introspected
 @Entity
+@Cacheable
 public class Author
 {
     @Id

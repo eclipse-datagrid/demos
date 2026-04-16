@@ -7,6 +7,8 @@ import jakarta.persistence.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
+import org.hibernate.annotations.Cache;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
 import org.hibernate.annotations.NaturalId;
 
 import java.time.LocalDate;
@@ -17,13 +19,13 @@ import java.util.UUID;
 @Serdeable
 @Introspected
 @Entity
+@Cacheable
 public class Book
 {
     @NonNull
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
-    @NaturalId
     @NonNull
     @NotBlank
     @Column(nullable = false, unique = true)
@@ -48,6 +50,7 @@ public class Book
     private Author author;
     @NonNull
     @ManyToMany
+    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "one.microstream.demo.domain.Book.genres")
     private Set<@Valid Genre> genres = new HashSet<>();
 
     public Book()
