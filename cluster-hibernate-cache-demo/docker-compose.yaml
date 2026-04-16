@@ -1,36 +1,50 @@
 services:
+
   postgres:
-    image: postgres:latest
+    image: postgres:18.3
     ports:
       - "5432:5432"
     environment:
       POSTGRES_PASSWORD: "mysecretpassword"
+      POSTGRES_DB: "es-cluster-demo"
+
   kafka:
-    image: "apache/kafka:latest"
+    image: apache/kafka:4.1.2
+    # In the docker network other containers communicate with kafka via kafka:9094, apps from outside via localhost:9092
     ports:
       - "9092:9092"
-      - "9093:9093"
     environment:
       KAFKA_NODE_ID: "1"
       KAFKA_PROCESS_ROLES: "broker,controller"
-      KAFKA_LISTENERS: "PLAINTEXT://:9092,CONTROLLER://:9093"
-      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092"
+      # Listener Configs
+      KAFKA_LISTENERS: "PLAINTEXT://kafka:9094,PLAINTEXT_HOST://localhost:9092,CONTROLLER://kafka:9093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9094,PLAINTEXT_HOST://localhost:9092"
       KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT"
       KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      # Broker/Controller Configs
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
-      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0" # We use only 1 client per group so don't wait for rebalance
+      # Default Topic Configs
+      KAFKA_DEFAULT_REPLICATION_FACTOR: "1"
+      KAFKA_MIN_INSYNC_REPLICAS: "1"
       KAFKA_NUM_PARTITIONS: "1"
+
   app:
+    depends_on:
+      - kafka
+      - postgres
     deploy:
       mode: replicated
       replicas: 3
-    image: mstoer/cluster-storage-demo:1.1.0
+    image: mstoer/cluster-hibernate-cache-demo:1.0.0
     ports:
       - ":8080"
     environment:
       DATASOURCES_DEFAULT_PASSWORD: "mysecretpassword"
       DATASOURCES_DEFAULT_URL: "jdbc:postgresql://postgres:5432/es-cluster-demo"
-      KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9094"
